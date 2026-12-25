@@ -6,17 +6,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-A scalable, event-driven service that automatically creates actionable tasks from real-time conversations using RabbitMQ and AI-powered task extraction.
+An event-driven MVP that extracts tasks from conversation messages with an LLM and RabbitMQ. Task creation is simulated.
 
 ---
 
 ## 🎯 MVP Features
 
 - **📝 Message Ingestion**: Submit conversation messages through CLI or web UI
-- **🤖 AI Task Extraction**: LLM-powered task extraction (Groq/OpenAI/Anthropic/Google)
-- **🏗️ Task Management**: Simulated task creation in various platforms
+- **🤖 AI Task Extraction**: LLM-powered task extraction (Groq)
+- **🏗️ Task Management**: Simulated task creation, printed to the console
 - **⚡ Event-Driven**: RabbitMQ-based microservices architecture
-- **🌐 Web Interface**: Streamlit frontend for easy interaction
+- **🌐 Web Interface**: Streamlit form for submitting messages
 
 ---
 
@@ -29,16 +29,18 @@ A scalable, event-driven service that automatically creates actionable tasks fro
     (CLI/Web UI)                        (LLM-powered AI)                 (Console/Mock)
 ```
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
+
 **Event Flow:**
 1. **Ingestor** publishes `conversation.message_received` events
 2. **AI Extractor** subscribes to messages, extracts tasks, publishes `task.extracted`  
-3. **Platform Manager** subscribes to tasks, creates them, publishes `task.created/failed`
+3. **Platform Manager** subscribes to tasks, creates them, publishes `task.created` (`task.failed` does not work yet)
 
 ---
 
 ## Service Architecture
 
-Below are the architecture diagrams for the Taskflow Agent services:
+These diagrams show the intended design. Today the code only creates mock tasks.
 
 ### Services Design
 
@@ -52,139 +54,63 @@ Below are the architecture diagrams for the Taskflow Agent services:
 
 ## 🚀 Quick Start
 
-### Option 1: Docker Compose (Recommended)
-
-The easiest way to run the entire stack with all dependencies:
-
-```bash
-# Clone the repository
-git clone https://github.com/AkhileshMalthi/taskflow-agent.git
-cd taskflow-agent
-
-# Copy and configure environment file
-cp .env.docker .env
-# Edit .env and add your LLM API key (GROQ_API_KEY, OPENAI_API_KEY, etc.)
-
-# Start all services
-docker-compose up -d
-
-# View logs
-docker-compose logs -f
-
-# Access the web interface
-# Open http://localhost:8501 in your browser
-
-# Stop all services
-docker-compose down
-```
-
-**What's included:**
-- ✅ PostgreSQL database
-- ✅ RabbitMQ message broker with management UI (http://localhost:15672)
-- ✅ All three backend services (ingestor, extractor, platform_manager)
-- ✅ Streamlit web frontend
-
----
-
-### Option 2: Local Installation
-
-For development or if you prefer running services locally:
-
-#### Prerequisites
+### Prerequisites
 - Python 3.11+
-- RabbitMQ (local or cloud instance)
-- PostgreSQL (optional, for persistence)
+- [uv](https://docs.astral.sh/uv/)
+- RabbitMQ (local or cloud)
+- A [Groq API key](https://console.groq.com/keys)
 
-#### Installation
+### Steps
 
-1. **Clone and setup:**
 ```bash
 git clone https://github.com/AkhileshMalthi/taskflow-agent.git
 cd taskflow-agent
-```
-
-2. **Install dependencies:**
-```bash
-# Using uv (recommended - faster)
 uv sync
 
-# Or using pip with editable install
-pip install -e .
-
-# Or install from source
-pip install .
-```
-
-> **Note for Developers:** Use `pip install -e .` or `uv pip install -e .` for editable installation during development. This allows you to make changes to the code without reinstalling.
-
-3. **Configure environment (optional):**
-```bash
-# Copy the example environment file
+# Create your settings file, then add GROQ_API_KEY=... to it
 cp .env.example .env
 
-# Edit .env with your settings (RabbitMQ, Database, LLM API keys, etc.)
-```
-
-4. **Start RabbitMQ:**
-```bash
-# Using Docker (recommended)
-# latest RabbitMQ 4.x
+# Start RabbitMQ (keep this terminal open)
 docker run -it --rm --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
 
-# Or install locally: https://www.rabbitmq.com/download.html
+# In a second terminal: start extractor, platform manager and web UI
+uv run --env-file .env python run_service.py all
 ```
 
-5. **Run the application:**
-```bash
-# Option 1: Run all services (recommended for demo)
-python run_service.py all
+The application does not read `.env` by itself, so keep `--env-file .env`.
 
-# Option 2: Run individual services
-python run_service.py extractor     # AI task extractor
-python run_service.py platform_manager  # Task creator
-python run_service.py frontend      # Web UI
-python run_service.py ingestor      # CLI message input
-```
+RabbitMQ management page: http://localhost:15672 (login `guest` / `guest`).
 
----
+Open http://localhost:8501 and submit a message. **Created tasks are printed in the terminal.** The web UI does not show them yet.
 
-## 🌐 Using the Web Interface
-
-1. **Start all services**: `python run_service.py all`
-2. **Open browser**: http://localhost:8501
-3. **Submit messages**: Use the form to enter conversation messages
-4. **View tasks**: See extracted tasks appear in real-time
-
-### Example Messages to Try:
-- "We need to fix the login bug by Friday"
+### Example Messages to Try
+- "We need to fix the login bug"
 - "Can someone please review the new design?"
 - "@john please update the documentation ASAP"
-- "Let's schedule a meeting tomorrow to discuss the project"
+
+### Docker Compose (partly working)
+
+The image builds. The full stack has not been tested, and the `ingestor` container stops because it has no keyboard input. Use the local setup above.
 
 ---
 
 ## 📋 Service Commands
 
 ```bash
-# Run specific services
-python run_service.py ingestor          # CLI message input
-python run_service.py extractor         # Task extraction service
-python run_service.py platform_manager  # Task creation service
-python run_service.py frontend          # Streamlit web UI
-python run_service.py all              # All services
-
-# With custom log level
-python run_service.py all --log-level DEBUG
+uv run --env-file .env python run_service.py ingestor          # CLI message input
+uv run --env-file .env python run_service.py extractor         # Task extraction service
+uv run --env-file .env python run_service.py platform_manager  # Task creation service
+uv run --env-file .env python run_service.py frontend          # Streamlit web UI
+uv run --env-file .env python run_service.py all               # All except the CLI
 ```
+
+To test without the web UI, run `extractor`, `platform_manager` and `ingestor` in three terminals. Tasks appear in the `platform_manager` terminal.
 
 ---
 
 ## ⚙️ Configuration
 
-Create `.env` file (optional):
-```bash
-cp .env.example .env
-```
+Put these in the `.env` file from [Quick Start](#-quick-start).
 
 **Environment Variables:**
 ```bash
@@ -194,110 +120,45 @@ RABBITMQ_USERNAME=
 RABBITMQ_PASSWORD=
 RABBITMQ_EXCHANGE=taskflow
 LOG_LEVEL=INFO
+GROQ_API_KEY=
+TASKFLOW_MODEL_PROVIDER=groq
+TASKFLOW_MODEL_NAME=openai/gpt-oss-120b
 ```
+
+Keep `RABBITMQ_EXCHANGE=taskflow`; other values do not work yet. Set the log level with `LOG_LEVEL`, because the `--log-level` flag does not affect service logs.
 
 ---
 
 ## 🧪 Testing
 
-### Running Unit Tests
+No test needs RabbitMQ or an API key. The integration tests start a temporary PostgreSQL, so they need Docker. `uv run pytest tests/unit` does not.
+
 ```bash
-# Run all tests
-pytest
-
-# Run specific test file
-pytest tests/unit/extractor/test_task_extractor.py
-
-# Run with verbose output
-pytest -v
-
-# Run with coverage
-pytest --cov=taskflow --cov-report=html
+uv run pytest
+uv run pytest tests/unit/extractor/test_task_extractor.py
+uv run pytest --cov=taskflow --cov-report=html
 ```
-
-### Testing the Application
-
-#### Method 1: Web Interface (Easiest)
-1. Run: `python run_service.py all`
-2. Open: http://localhost:8501
-3. Submit test messages and watch tasks appear
-
-#### Method 2: CLI Services
-1. **Terminal 1**: `python run_service.py extractor`
-2. **Terminal 2**: `python run_service.py platform_manager`  
-3. **Terminal 3**: `python run_service.py ingestor`
-4. Enter messages in Terminal 3, watch tasks appear in Terminal 2
 
 ---
 
-## � Docker Management
+## 📊 What's Included
 
-### Useful Docker Commands
-
-```bash
-# Start all services
-docker-compose up -d
-
-# View logs for all services
-docker-compose logs -f
-
-# View logs for a specific service
-docker-compose logs -f extractor
-
-# Stop all services
-docker-compose down
-
-# Stop and remove volumes (clean slate)
-docker-compose down -v
-
-# Rebuild containers after code changes
-docker-compose up -d --build
-
-# Scale a service (run multiple instances)
-docker-compose up -d --scale extractor=3
-
-# Check service status
-docker-compose ps
-
-# Execute commands in a running container
-docker-compose exec extractor bash
-```
-
-### Access Points
-- **Web UI**: http://localhost:8501
-- **RabbitMQ Management**: http://localhost:15672 (guest/guest)
-- **PostgreSQL**: localhost:5432 (postgres/postgres)
-
----
-
-## �📊 What's Included
-
-### ✅ Backend Services
-- **Ingestor**: Message ingestion with RabbitMQ publishing (manual/CLI/web UI only)
-- **AI Extractor**: LLM-powered task extraction from messages (Groq/OpenAI/Anthropic/Google)
-- **Platform Manager**: Simulated (mock) task creation; no real platform integrations yet
-- **Messaging**: RabbitMQ utilities with event schemas
-
-### ✅ Frontend
-- **Streamlit UI**: Message submission and task viewing
-- **Real-time Updates**: See extracted tasks as they're created
-
-### ✅ Infrastructure
-- **Event Schemas**: Structured event definitions
-- **Configuration**: Environment-based settings
-- **Service Orchestration**: Run individual or all services
-- **Persistence**: PostgreSQL database with SQLAlchemy ORM
-- **Containerization**: Docker and Docker Compose for easy deployment
+- **Ingestor**: Publishes messages from the CLI or web UI
+- **AI Extractor**: LLM-powered task extraction (Groq)
+- **Platform Manager**: Mock task creation, kept in memory
+- **Streamlit UI**: Message submission only
+- **Next version (not used by the app yet)**: task rules in `taskflow/core/`, PostgreSQL storage in `taskflow/storage/`
+- **Containers**: The image builds; the Compose ingestor does not run yet
 
 ---
 
 ## 🔮 Next Steps (Beyond MVP)
 
-- **Advanced LLM Features**: Add prompt engineering, few-shot learning, and support for more providers
+- **Advanced LLM Features**: Add prompt engineering, few-shot learning, and support for more providers (OpenAI, Anthropic, Google)
 - **Real Platforms**: Integrate with Trello, ClickUp, Jira APIs (replace mock integration)
 - **Live Sources**: Slack/Teams webhooks for real-time ingestion (currently manual/CLI/web UI only)
 - **Advanced UI**: React frontend with real-time WebSocket updates
-- **Persistence**: Add database storage for tasks and audit trails (currently in-memory)
+- **Persistence**: Connect the new storage to the app (tasks are in memory today)
 - **Authentication**: User management and multi-tenancy
 - **Monitoring & Logging**: Improve observability, metrics, and logging configuration
 
@@ -311,11 +172,14 @@ taskflow/
 │   ├── ingestor/           # Message ingestion service
 │   ├── extractor/          # AI task extraction service  
 │   ├── platform_manager/   # Task creation service
-│   ├── utils/              # Shared utilities (messaging)
+│   ├── utils/              # Messaging, LLM client, prompts
 │   ├── config/             # Configuration management
 │   └── main.py             # Service orchestration
 ├── frontend/
 │   └── app.py              # Streamlit web interface
+├── core/                   # Task rules and adapter interfaces (next version)
+├── storage/                # PostgreSQL tables and migrations (next version)
+├── models/                 # LLM answer shapes
 └── shared/
     └── events.py           # Event schemas and serialization
 ```
@@ -335,6 +199,3 @@ taskflow/
 
 MIT License - see LICENSE file for details
 
----
-
-**🚀 Ready to extract tasks from conversations? Run `python run_service.py all` and visit http://localhost:8501 to get started!**

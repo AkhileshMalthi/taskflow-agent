@@ -21,7 +21,7 @@ class RabbitMQConfig:
 class LLMConfig:
     """Configuration for Language Model."""
     model_provider: str = "groq"
-    model_name: str = "llama-3.3-70b-versatile"
+    model_name: str = "openai/gpt-oss-120b"
 
 @dataclass
 class AppConfig:
@@ -49,7 +49,7 @@ def load_config() -> AppConfig:
 
     llm_config = LLMConfig(
         model_provider=os.getenv("TASKFLOW_MODEL_PROVIDER", "groq"),
-        model_name=os.getenv("TASKFLOW_MODEL_NAME", "llama-3.3-70b-versatile")
+        model_name=os.getenv("TASKFLOW_MODEL_NAME", "openai/gpt-oss-120b")
     )
 
     return AppConfig(

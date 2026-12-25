@@ -55,7 +55,7 @@ services:
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
       RABBITMQ_EXCHANGE: taskflow
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/taskflow
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/taskflow
       LOG_LEVEL: INFO
     depends_on:
       rabbitmq:
@@ -79,7 +79,7 @@ services:
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
       RABBITMQ_EXCHANGE: taskflow
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/taskflow
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/taskflow
       LOG_LEVEL: INFO
       # Add your LLM API keys here or use .env file
       GROQ_API_KEY: ${GROQ_API_KEY:-}
@@ -106,7 +106,7 @@ services:
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
       RABBITMQ_EXCHANGE: taskflow
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/taskflow
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/taskflow
       LOG_LEVEL: INFO
     depends_on:
       rabbitmq:
@@ -130,7 +130,7 @@ services:
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
       RABBITMQ_EXCHANGE: taskflow
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/taskflow
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/taskflow
       LOG_LEVEL: INFO
     ports:
       - "8501:8501"
