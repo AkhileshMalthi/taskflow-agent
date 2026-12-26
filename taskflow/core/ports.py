@@ -10,7 +10,10 @@ class MessageSource(Protocol):
 
 class TaskExtractor(Protocol):
     def extract(
-        self, messages: list[Message], known_tasks: list[Task]
+        self,
+        earlier_messages: list[Message],
+        new_messages: list[Message],
+        known_tasks: list[Task],
     ) -> list[TaskChange]: ...
 
 

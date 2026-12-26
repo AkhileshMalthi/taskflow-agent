@@ -31,7 +31,7 @@ def test_discussion_becomes_a_created_task():
     extractor = FakeExtractor([NewTask(details=details(assignee="ravi"))])
     target = FakeTarget()
 
-    changes = extractor.extract(received, [])
+    changes = extractor.extract([], received, [])
     outcome = apply_changes(DISCUSSION, [], changes, approval_required=True)
     request_approvals(DISCUSSION, outcome.to_ask, approvals)
     [task] = outcome.changed

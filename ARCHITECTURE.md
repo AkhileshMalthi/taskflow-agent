@@ -83,6 +83,7 @@ A service acknowledges (tells RabbitMQ to delete) a message after its handler re
 | `backend/config/` | Settings and logging | Yes |
 | `core/` | Task states, rules and four adapter interfaces | **Not yet.** Built for the next version |
 | `storage/` | PostgreSQL tables, migrations and locking | **Not yet.** Built for the next version |
+| `adapters/` | Pydantic AI agent that proposes new, changed and rejected tasks | **Not yet.** Built for the next version |
 
 ## Configuration
 

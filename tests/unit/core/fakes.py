@@ -12,7 +12,7 @@ class FakeExtractor:
         self.proposals = list(proposals)
         self.seen_tasks = []
 
-    def extract(self, messages, known_tasks):
+    def extract(self, earlier_messages, new_messages, known_tasks):
         self.seen_tasks.append(known_tasks)
         return self.proposals.pop(0)
 

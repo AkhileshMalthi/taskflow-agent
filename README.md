@@ -139,6 +139,12 @@ uv run pytest tests/unit/extractor/test_task_extractor.py
 uv run pytest --cov=taskflow --cov-report=html
 ```
 
+To score the new agent on labelled examples (calls Groq, so it needs `GROQ_API_KEY`):
+
+```bash
+uv run --env-file .env python -m evals.run
+```
+
 ---
 
 ## 📊 What's Included
@@ -147,7 +153,7 @@ uv run pytest --cov=taskflow --cov-report=html
 - **AI Extractor**: LLM-powered task extraction (Groq)
 - **Platform Manager**: Mock task creation, kept in memory
 - **Streamlit UI**: Message submission only
-- **Next version (not used by the app yet)**: task rules in `taskflow/core/`, PostgreSQL storage in `taskflow/storage/`
+- **Next version (not used by the app yet)**: task rules in `taskflow/core/`, PostgreSQL storage in `taskflow/storage/`, the agent in `taskflow/adapters/`
 - **Containers**: The image builds; the Compose ingestor does not run yet
 
 ---
@@ -179,6 +185,7 @@ taskflow/
 │   └── app.py              # Streamlit web interface
 ├── core/                   # Task rules and adapter interfaces (next version)
 ├── storage/                # PostgreSQL tables and migrations (next version)
+├── adapters/               # Pydantic AI task extractor (next version)
 ├── models/                 # LLM answer shapes
 └── shared/
     └── events.py           # Event schemas and serialization
