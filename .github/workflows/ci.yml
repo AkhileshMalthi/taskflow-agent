@@ -29,8 +29,7 @@ jobs:
     
     - name: Install dependencies
       run: |
-        uv sync --all-extras
-        uv pip install -e .
+        uv sync --locked --all-extras
     
     - name: Run tests
       run: |
@@ -65,17 +64,15 @@ jobs:
     
     - name: Install dependencies
       run: |
-        uv pip install ruff
+        uv sync --locked
     
     - name: Run ruff linter
       run: |
-        ruff check .
-      continue-on-error: true
+        uv run ruff check .
     
     - name: Run ruff formatter check
       run: |
-        ruff format --check .
-      continue-on-error: true
+        uv run ruff format --check .
 
   build:
     name: Build Package
@@ -92,13 +89,9 @@ jobs:
     - name: Install uv
       uses: astral-sh/setup-uv@v3
     
-    - name: Install build dependencies
-      run: |
-        uv pip install build
-    
     - name: Build package
       run: |
-        python -m build
+        uv build
     
     - name: Check build artifacts
       run: |
